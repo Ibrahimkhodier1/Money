@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ZatcaConnector.Core</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- System.Security.Cryptography.Xml (C14N) ships inside the ASP.NET Core shared framework,
+       so the core library needs no NuGet packages at all. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Templates\UblExtensions.xml" LogicalName="ZatcaConnector.Core.Templates.UblExtensions.xml" />
+  </ItemGroup>
+
+</Project>

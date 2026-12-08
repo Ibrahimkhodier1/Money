@@ -1,0 +1,79 @@
+### ZATCA Connector — example requests (VS Code REST Client / Rider / Visual Studio .http)
+@base = http://localhost:5080
+@admin = dev-admin-key-change-me
+@key = paste-the-tenant-api-key-here
+
+### Create a client account (returns the API key once)
+POST {{base}}/admin/tenants
+X-Admin-Key: {{admin}}
+Content-Type: application/json
+
+{
+  "name": "Glow Beauty Salon",
+  "environment": "Sandbox",
+  "seller": {
+    "registrationName": "صالون جلو للتجميل | Glow Beauty Salon",
+    "vatNumber": "399999999900003",
+    "idScheme": "CRN",
+    "idValue": "1010010000",
+    "address": { "street": "Prince Sultan", "buildingNumber": "2322", "district": "Al-Murabba", "city": "Riyadh", "postalCode": "23333" }
+  },
+  "egs": { "branchName": "Riyadh Branch", "industry": "Beauty services", "invoiceTypes": "1100" }
+}
+
+### Onboard with ZATCA (OTP from the Fatoora portal; sandbox uses the developer portal's test OTP)
+POST {{base}}/api/onboarding
+X-Api-Key: {{key}}
+Content-Type: application/json
+
+{ "otp": "123345" }
+
+### Simplified (B2C) invoice — reported to ZATCA
+POST {{base}}/api/invoices
+X-Api-Key: {{key}}
+Content-Type: application/json
+
+{
+  "invoiceNumber": "INV-0001",
+  "category": "Simplified",
+  "paymentMeansCode": "48",
+  "lines": [
+    { "name": "Haircut", "quantity": 1, "unitPrice": 120, "unitDiscount": 20 },
+    { "name": "Hair oil", "quantity": 2, "unitPrice": 35.5 }
+  ]
+}
+
+### Standard (B2B) invoice — cleared by ZATCA before you send it to the buyer
+POST {{base}}/api/invoices
+X-Api-Key: {{key}}
+Content-Type: application/json
+
+{
+  "invoiceNumber": "INV-0002",
+  "category": "Standard",
+  "paymentMeansCode": "42",
+  "buyer": {
+    "name": "Fatoora Samples LTD",
+    "vatNumber": "399999999800003",
+    "address": { "street": "Salah Al-Din", "buildingNumber": "1111", "district": "Al-Murooj", "city": "Riyadh", "postalCode": "12222" }
+  },
+  "lines": [ { "name": "Consulting (hours)", "quantity": 10, "unitPrice": 450 } ]
+}
+
+### Credit note
+POST {{base}}/api/invoices
+X-Api-Key: {{key}}
+Content-Type: application/json
+
+{
+  "invoiceNumber": "CN-0001",
+  "category": "Simplified",
+  "kind": "CreditNote",
+  "billingReference": "INV-0001",
+  "reason": "Customer returned the hair oil",
+  "lines": [ { "name": "Hair oil", "quantity": 1, "unitPrice": 35.5 } ]
+}
+
+### List documents (optionally ?status=Pending)
+GET {{base}}/api/invoices?take=20
+X-Api-Key: {{key}}

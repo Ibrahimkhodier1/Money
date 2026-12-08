@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+# Runtime data: invoice chain, documents and encrypted keys. Never commit; back up instead.
+data/
+**/data/
+e2e-output/
+generated/
+test1-output/
+test1-results.txt
